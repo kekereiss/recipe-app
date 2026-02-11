@@ -4,13 +4,20 @@ let imageBase64 = null;
 /* INGREDIENTES CON CANTIDAD SEPARADA */
 
 function addIngredientField(quantity = "", name = "") {
+
   const row = document.createElement("div");
   row.className = "ingredient-row";
 
-  row.innerHTML = `
-    <input placeholder="Cantidad" value="${quantity}">
-    <input placeholder="Ingrediente" value="${name}">
-  `;
+  const qty = document.createElement("input");
+  qty.placeholder = "Cantidad";
+  qty.value = quantity;
+
+  const nameInput = document.createElement("input");
+  nameInput.placeholder = "Ingrediente";
+  nameInput.value = name;
+
+  row.appendChild(qty);
+  row.appendChild(nameInput);
 
   document.getElementById("ingredientsContainer").appendChild(row);
 }
@@ -79,15 +86,16 @@ async function saveRecipe() {
   const tagsArray = tags.value.split(",").map(t => t.trim());
 
   const recipe = {
-    title: title.value,
-    description: description.value,
-    prep_time: prepTime.value,
-    cook_time: cookTime.value,
-    servings: servings.value,
-    category: category.value,
-    tags: tagsArray,
-    image_url: imageBase64
-  };
+  title: title.value,
+  description: description.value,
+  prep_time: prepTime.value,
+  cook_time: cookTime.value,
+  servings: servings.value,
+  category: category.value,
+  tags: tags.value ? tags.value.split(",").map(t => t.trim()) : [],
+  image_url: imageBase64
+};
+
 
   let result;
 
@@ -109,15 +117,17 @@ async function saveRecipe() {
 
   const rows = document.querySelectorAll(".ingredient-row");
 
-  for (let row of rows) {
-    const inputs = row.querySelectorAll("input");
+for (let row of rows) {
 
-    await supabaseClient.from("ingredients").insert([{
-      recipe_id: recipeId,
-      quantity: inputs[0].value,
-      name: inputs[1].value
-    }]);
-  }
+  const inputs = row.querySelectorAll("input");
+
+  await supabaseClient.from("ingredients").insert([{
+    recipe_id: recipeId,
+    quantity: inputs[0].value,
+    name: inputs[1].value
+  }]);
+}
+
 
   const steps = document.querySelectorAll("#stepsContainer textarea");
   let n = 1;
@@ -153,3 +163,17 @@ async function exportBackup() {
   a.download = "backup_recetas.json";
   a.click();
 }
+
+
+document.getElementById("imageInput")?.addEventListener("change", function () {
+  const file = this.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function () {
+    imageBase64 = reader.result;
+    document.getElementById("previewImage").src = imageBase64;
+    document.getElementById("previewImage").classList.remove("hidden");
+  };
+  reader.readAsDataURL(file);
+});

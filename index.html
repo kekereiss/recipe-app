@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Recipe Keeper PWA</title>
+  <title>Recipe Keeper Personal</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <link rel="manifest" href="manifest.json">
@@ -18,8 +18,10 @@
   <nav>
     <button onclick="showSection('list')">Recetas</button>
     <button onclick="showSection('add')">Nueva</button>
+    <button onclick="exportAllPDF()">Exportar Todo</button>
     <button onclick="exportBackup()">Backup</button>
     <button onclick="toggleDarkMode()">🌙</button>
+    <button onclick="exportRecipePDF('${recipe.id}')">PDF</button>
   </nav>
 </header>
 
@@ -37,6 +39,7 @@
 
 <section id="add-section" class="hidden">
 
+  <h2>Nueva Receta</h2>
   <input type="hidden" id="recipeId">
 
   <input type="text" id="title" placeholder="Título">
@@ -50,10 +53,12 @@
 
   <input type="text" id="category" placeholder="Categoría">
 
+  <!-- NUEVO: IMAGEN -->
   <h3>Imagen</h3>
   <input type="file" id="imageInput" accept="image/*">
   <img id="previewImage" class="preview hidden">
 
+  <!-- NUEVO: ETIQUETAS -->
   <h3>Etiquetas (separadas por coma)</h3>
   <input type="text" id="tags" placeholder="vegano, rápido, horno">
 
@@ -69,6 +74,7 @@
   <input type="text" id="importUrl" placeholder="https://...">
   <button onclick="importRecipe()">Importar</button>
 
+  <br><br>
   <button onclick="saveRecipe()">Guardar</button>
 
 </section>
